@@ -120,14 +120,14 @@ const hasAnyPairedLid = product.variants.some((v) => Boolean(v.lidSku));
         <div class="flex flex-wrap items-center gap-1.5">
           {
             product.material.map((mat) => (
-              <span class="inline-flex items-center rounded-full border border-white/20 bg-obsidian/80 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-white backdrop-blur-md">
+              <span class="inline-flex items-center rounded-full border border-white/20 bg-obsidian/92 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wide text-white md:bg-obsidian/80 md:backdrop-blur-md">
                 <bdi dir="ltr">{mat}</bdi>
               </span>
             ))
           }
           {
             categoryName && (
-              <span class="hidden rounded-full border border-hairline bg-surface/90 px-2.5 py-0.5 text-[11px] font-semibold text-ink-secondary backdrop-blur-md sm:inline-flex">
+              <span class="hidden rounded-full border border-hairline bg-surface/96 px-2.5 py-0.5 text-[11px] font-semibold text-ink-secondary sm:inline-flex md:bg-surface/90 md:backdrop-blur-md">
                 {categoryName}
               </span>
             )
@@ -138,7 +138,7 @@ const hasAnyPairedLid = product.variants.some((v) => Boolean(v.lidSku));
           product.openImage && (
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-surface/95 px-2.5 py-1 text-[11px] font-bold text-ink shadow-xs backdrop-blur-md transition-colors hover:border-crimson hover:text-crimson"
+              class="inline-flex items-center gap-1.5 rounded-full border border-hairline-strong bg-surface/96 px-2.5 py-1 text-[11px] font-bold text-ink shadow-xs transition-colors hover:border-crimson hover:text-crimson md:bg-surface/95 md:backdrop-blur-md"
               data-peek-btn
               aria-pressed="false"
             >
@@ -182,7 +182,7 @@ const hasAnyPairedLid = product.variants.some((v) => Boolean(v.lidSku));
       <!-- Bottom Floating Bar: Sold by Box Count -->
       <div class="absolute inset-x-3 bottom-2.5 z-10 flex items-center justify-between gap-2">
         <span
-          class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface/95 px-2.5 py-1 font-mono text-[11px] font-bold text-ink shadow-xs backdrop-blur-md"
+          class="inline-flex items-center gap-1.5 rounded-full border border-hairline bg-surface/96 px-2.5 py-1 font-mono text-[11px] font-bold text-ink shadow-xs md:bg-surface/95 md:backdrop-blur-md"
         >
           <Icon name="box" size={13} class="text-crimson" />
           <span data-card-box-badge>

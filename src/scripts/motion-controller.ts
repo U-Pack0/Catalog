@@ -24,6 +24,10 @@ function isFinePointer(): boolean {
   return window.matchMedia(FINE_POINTER_QUERY).matches;
 }
 
+function isDesktopMotionEnabled(): boolean {
+  return isFinePointer() && !isReducedMotion() && window.innerWidth >= 1024;
+}
+
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
 }
@@ -71,7 +75,7 @@ export function flyToBag(sourceEl: HTMLElement | null, label = '+1'): void {
     );
   }
 
-  if (!sourceEl || !bagBtn || isReducedMotion()) return;
+  if (!sourceEl || !bagBtn || !isDesktopMotionEnabled()) return;
 
   const from = sourceEl.getBoundingClientRect();
   const to = bagBtn.getBoundingClientRect();
@@ -209,7 +213,7 @@ export function triggerPeekFlip(container: HTMLElement | null, forceOpen?: boole
     }
   };
 
-  if (!stage || isReducedMotion()) {
+  if (!stage || !isDesktopMotionEnabled()) {
     applyInstantState();
     return nextOpen;
   }
@@ -446,12 +450,11 @@ function mountHero3DStage(cleanups: CleanupFn[]): void {
   const planes = Array.from(stage.querySelectorAll<HTMLElement>('[data-depth-plane]'));
   const floaters = Array.from(stage.querySelectorAll<HTMLElement>('[data-hero-float]'));
 
-  const reduced = isReducedMotion();
-  const fine = isFinePointer();
+  const desktopMotion = isDesktopMotionEnabled();
 
-  // Gentle perpetual floating depth micro-motion (paused offscreen, hidden, or reduced-motion)
+  // Gentle perpetual floating depth micro-motion on desktop only (zero continuous loops on mobile)
   const floatTweens: gsap.core.Tween[] = [];
-  if (!reduced && floaters.length > 0) {
+  if (desktopMotion && floaters.length > 0) {
     floaters.forEach((el, idx) => {
       const amp = 5 + (idx % 3) * 2.5;
       const dur = 3.0 + (idx % 4) * 0.45;
@@ -493,7 +496,7 @@ function mountHero3DStage(cleanups: CleanupFn[]): void {
   }
 
   // Pointer-tracked multi-plane 3D tilt (±5.5° clamp) on desktop fine pointer
-  if (fine && !reduced) {
+  if (desktopMotion) {
     gsap.set(canvas, { transformPerspective: 1200, transformStyle: 'preserve-3d' });
     const rotXTo = gsap.quickTo(canvas, 'rotationX', { duration: 0.45, ease: 'power3.out' });
     const rotYTo = gsap.quickTo(canvas, 'rotationY', { duration: 0.45, ease: 'power3.out' });
@@ -617,17 +620,18 @@ function mountPdp3DStage(cleanups: CleanupFn[]): void {
   const stages = document.querySelectorAll<HTMLElement>('[data-pdp-stage]');
   stages.forEach((stage) => {
     const target = stage.querySelector<HTMLElement>('[data-pdp-plinth]') || stage;
-    const reduced = isReducedMotion();
-    const fine = isFinePointer();
+    const desktopMotion = isDesktopMotionEnabled();
 
-    gsap.set(target, { transformPerspective: 1100 });
+    if (desktopMotion) {
+      gsap.set(target, { transformPerspective: 1100 });
+    }
     const rotXTo = gsap.quickTo(target, 'rotationX', { duration: 0.34, ease: 'power2.out' });
     const rotYTo = gsap.quickTo(target, 'rotationY', { duration: 0.34, ease: 'power2.out' });
 
     let onMove: ((e: PointerEvent) => void) | null = null;
     let onLeave: (() => void) | null = null;
 
-    if (fine && !reduced) {
+    if (desktopMotion) {
       onMove = (e: PointerEvent) => {
         if (e.pointerType !== 'mouse') return;
         const r = target.getBoundingClientRect();
@@ -708,8 +712,8 @@ export function initMotion(): CleanupFn {
   mqReduced.addEventListener('change', onReducedChange);
   cleanups.push(() => mqReduced.removeEventListener('change', onReducedChange));
 
-  // Progressive enhancement: zero static HTML starts hidden; GSAP animates only when motion is allowed
-  mm.add('(prefers-reduced-motion: no-preference)', () => {
+  // Progressive enhancement: zero static HTML starts hidden; scroll/hero 3D motion runs on desktop only so mobile scrolling stays crisp 60fps
+  mm.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine) and (min-width: 1024px)', () => {
     const dir = getDir();
 
     // 1. Hero Entrance (vertical clip-reveal preserving Arabic cursive letter joining)

@@ -641,12 +641,10 @@ const depthPlanes = ['2.2', '1.3', '1.6', '0.95'];
      3D MULTI-PLANE FLOATING SHOWCASE COLLAGE (Real Photography — Zero Overlap!)
      ============================================================================ */
   .hero-stage-col {
-    perspective: 1200px;
     width: 100%;
   }
 
   .hero-stage-canvas {
-    transform-style: preserve-3d;
     width: 100%;
   }
 
@@ -655,7 +653,6 @@ const depthPlanes = ['2.2', '1.3', '1.6', '0.95'];
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
     align-items: start;
-    transform-style: preserve-3d;
   }
 
   @media (min-width: 640px) {
@@ -666,7 +663,6 @@ const depthPlanes = ['2.2', '1.3', '1.6', '0.95'];
   }
 
   .hero-plane-wrap {
-    transform-style: preserve-3d;
     min-width: 0;
   }
 
@@ -683,17 +679,22 @@ const depthPlanes = ['2.2', '1.3', '1.6', '0.95'];
     }
   }
 
-  /* True CSS 3D Z-depth separation on desktop fine-pointer */
+  /* True CSS 3D Z-depth separation & GPU promotion strictly on desktop fine-pointer */
   @media (hover: hover) and (pointer: fine) and (min-width: 1024px) {
+    .hero-stage-col { perspective: 1200px; }
+    .hero-stage-canvas,
+    .hero-collage-grid,
+    .hero-plane-wrap { transform-style: preserve-3d; }
+    .hero-float-wrap,
+    .hero-photo-card {
+      will-change: transform;
+      transform-style: preserve-3d;
+    }
+    .hero-card-media { will-change: transform; }
     .plane-slot-0 { transform: translateZ(36px); }
     .plane-slot-1 { transform: translateZ(18px); }
     .plane-slot-2 { transform: translateZ(24px); }
     .plane-slot-3 { transform: translateZ(10px); }
-  }
-
-  .hero-float-wrap {
-    will-change: transform;
-    transform-style: preserve-3d;
   }
 
   .hero-photo-card {
@@ -707,9 +708,14 @@ const depthPlanes = ['2.2', '1.3', '1.6', '0.95'];
     overflow: hidden;
     text-decoration: none;
     color: inherit;
-    transform-style: preserve-3d;
-    will-change: transform;
     transition: border-color 0.22s ease, box-shadow 0.24s ease;
+  }
+
+  @media (hover: none), (pointer: coarse), (max-width: 1023px) {
+    .hero-card-glow,
+    .hero-card-sheen {
+      display: none !important;
+    }
   }
 
   .hero-photo-card:hover {
@@ -837,7 +843,6 @@ const depthPlanes = ['2.2', '1.3', '1.6', '0.95'];
     display: flex;
     align-items: center;
     justify-content: center;
-    will-change: transform;
   }
 
   .hero-card-media img {
